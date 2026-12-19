@@ -1,0 +1,23 @@
+import { Link } from "react-router-dom";
+
+interface DefaultLayoutProps {
+  children: React.ReactNode;
+}
+
+export default function DefaultLayout({ children }: DefaultLayoutProps) {
+  return (
+    <>
+      <nav>
+        <ul>
+          <li>
+            <Link to="/">Home</Link>
+          </li>
+          <li>
+            <Link to="/signup">Sign Up</Link>
+          </li>
+        </ul>
+      </nav>
+      <main>{children}</main>
+    </>
+  );
+}
