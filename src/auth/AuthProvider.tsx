@@ -11,7 +11,7 @@ const AuthContext = createContext({
 export function AuthProvider({children}: AuthProviderProps) {
     
     return (
-        <AuthContext.Provider value={{isAuthenticated: true}}>
+        <AuthContext.Provider value={{isAuthenticated: false}}>
             {children}
         </AuthContext.Provider>
     );

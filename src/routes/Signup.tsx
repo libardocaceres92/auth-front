@@ -2,13 +2,42 @@ import { useState } from "react";
 import DefaultLayout from "../layout/DefaultLayout";
 import { Navigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
+import { API_URL } from "../auth/constants";
 
 export default function Signup() {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
+  const [confirmacion, setConfirmacion] = useState("");
 
   const auth = useAuth(); // Assuming you have a custom hook for authentication
+
+  async function handleSubmit(e: React.FormEvent) {
+    e.preventDefault();
+
+    try {
+      const response = await fetch(`${API_URL}/signup`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({ name, username, password }),
+      });
+      
+      const json = await response.json(); 
+
+      if (response.ok) {
+        console.log("User created successfully");
+        setConfirmacion(json.body.message);
+      } else {
+        console.error("Something went wrong:");
+      }
+
+      // Handle successful signup (e.g., redirect to login page)
+    } catch (error) {
+      console.error("Error during signup:", error);
+    }
+  }
 
   if (auth.isAuthenticated) {
     return <Navigate to="/dashboard" />; // Redirect to dashboard if already authenticated
@@ -16,7 +45,7 @@ export default function Signup() {
 
   return (
     <DefaultLayout>
-      <form className="form">
+      <form className="form" onSubmit={handleSubmit}>
         <h1>Sign Up</h1>
 
         <label>Name:</label>
@@ -45,6 +74,9 @@ export default function Signup() {
           value={password}
           onChange={(e) => setPassword(e.target.value)}
         />
+
+        <label>{confirmacion}</label>
+
         <button type="submit">Crear usuario</button>
       </form>
     </DefaultLayout>
