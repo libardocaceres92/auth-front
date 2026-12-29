@@ -1,21 +1,27 @@
 import { useState } from "react";
 import DefaultLayout from "../layout/DefaultLayout";
-import { Navigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthProvider";
 import { API_URL } from "../auth/constants";
+import type { AuthResponseError } from "../types/types";
 
 export default function Signup() {
   const [name, setName] = useState("");
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirmacion, setConfirmacion] = useState("");
+  const [errorResponse, setErrorResponse] = useState("");
 
   const auth = useAuth(); // Assuming you have a custom hook for authentication
+  const goTo = useNavigate();
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
 
     try {
+      setErrorResponse("");
+      setConfirmacion("");
+
       const response = await fetch(`${API_URL}/signup`, {
         method: "POST",
         headers: {
@@ -23,19 +29,21 @@ export default function Signup() {
         },
         body: JSON.stringify({ name, username, password }),
       });
-      
-      const json = await response.json(); 
 
       if (response.ok) {
         console.log("User created successfully");
-        setConfirmacion(json.body.message);
+        goTo("/");
       } else {
         console.error("Something went wrong:");
-      }
 
-      // Handle successful signup (e.g., redirect to login page)
+        const json = await response.json() as AuthResponseError;
+
+        setErrorResponse(json.body.error);
+        return;
+      }
     } catch (error) {
       console.error("Error during signup:", error);
+      setErrorResponse("No se pudo procesar el registro.");
     }
   }
 
@@ -47,6 +55,8 @@ export default function Signup() {
     <DefaultLayout>
       <form className="form" onSubmit={handleSubmit}>
         <h1>Sign Up</h1>
+
+        {errorResponse && <div className="errorMessage">{errorResponse}</div>}
 
         <label>Name:</label>
         <input
